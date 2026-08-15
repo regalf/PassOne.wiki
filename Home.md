@@ -26,4 +26,3 @@ This wiki documents the whole project: architecture, server, API, app, build and
 
 - Repository: https://github.com/regalf/PassOne
 - `README.md` — quick start
-- `PLAN.md` — original project plan (in Italian)
