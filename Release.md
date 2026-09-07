@@ -2,10 +2,10 @@
 
 ## Versioning
 
-The version lives in **`app/pubspec.yaml`** (format `x.y.z+build`), e.g. `4.0.0+7`. This is the single source of truth: `scripts/build.py` reads it and injects `APP_VERSION`/`APP_BUILD_TIME` into the build.
+The version lives in **`app/pubspec.yaml`** (format `x.y.z+build`), e.g. `5.0.0+8`. This is the single source of truth: `scripts/build.py` reads it and injects `APP_VERSION`/`APP_BUILD_TIME` into the build.
 
 ```yaml
-version: 4.0.0+7
+version: 5.0.0+8
 ```
 
 ## Workflow
@@ -42,6 +42,7 @@ Examples of titles:
 - `PassOne 3.5.0`
 - `PassOne 3.5.1 HOTFIX`
 - `PassOne 4.0.0 Offline Update`
+- `PassOne 5.0.0 Trust on First Use`
 
 Notes are written in **English**, typically organized in sections like `### New`, `### Fixed`, `### Build`.
 
