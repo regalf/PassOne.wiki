@@ -39,6 +39,19 @@ PassOne Flutter client (Linux desktop + Android). State managed with Riverpod; l
 - Import/export in **CSV** and **JSON**.
 - **`.passone` format**: encrypted file (AES-256-GCM) with a self-describing JSON envelope — a password-protected full vault export.
 
+### Server trust / pairing — *implemented*
+When the server runs in `tls_mode: selfsigned` (see [[Server]]), the client cannot authenticate it via a public CA, so a one-time **pairing** establishes the trust anchor.
+
+- **Mode detection is implicit in the TLS handshake**, not a plaintext flag:
+  1. certificate verifies against a public CA → `public HTTPS`, no pin;
+  2. certificate matches the **pinned fingerprint** stored for this server URL → `private TLS (self-signed)`;
+  3. certificate fails verification (self-signed, not yet pinned) → the app shows the **pairing screen** instead of an error.
+- **Pairing flow**: the login screen detects the failed handshake (self-signed, not yet pinned) and opens the **pairing screen**. The user enters the pairing code — the fingerprint (SHA-256 of the certificate's **SPKI**) shown by the server at startup or via `passone tls fingerprint` — either by typing it or by scanning a QR. The client then **pins** the fingerprint in `shared_preferences` (key `serverPin`), bound to the server URL (the pin is dropped automatically when the server URL changes).
+- **After pairing**: every HTTPS connection to that URL is checked against the pin; a mismatch is refused with a clear *server certificate changed* error, and a certificate that still fails verification (no pin, or DNS rebinding elsewhere) re-opens the pairing screen. The certificate may be renewed (10-year validity, same private key) without re-pairing — the SPKI stays identical; re-pairing is only needed after a `passone tls rotate`.
+- **Pairing QR**: the app accepts as pairing content either a plain fingerprint or a `passone://pair/<fingerprint>` URI. The server shows the QR (and the fingerprint string) in the **admin web UI** (panel *fingerprint / QR*), so the admin can display it to the user for in-app scanning.
+- The server optionally echoes `server_tls: selfsigned` (and the fingerprint) in `POST /auth/prelogin` responses after a successful handshake, so the app can display the active transport mode — cosmetic only, the handshake is the source of truth.
+- The fingerprint is a trust anchor and stays **client-only** (never synced), like the recovery key.
+
 ### Other features
 - **Online/offline indicator** and last-sync in the vault header; offline warning on the login/unlock screens.
 - **Info section** in settings with the exact app version and build timestamp (injected at build time, see [[Build]]).
